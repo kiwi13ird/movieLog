@@ -1,5 +1,9 @@
 # Week09 실행 및 캡처 안내
 
+PR: https://github.com/kiwi13ird/movieLog/pull/10 (`week09` → `week08`)
+
+제출 양식: [week09-submission.md](week09-submission.md)
+
 브랜치: `week09`. 일반 실행은 실제 TMDB와 MovieLog `/v8` API를 사용합니다. 테스트용 fixture는 일반 실행에 연결하지 않습니다. 홈 인기 영화 5개는 유지합니다.
 
 ## 실행
