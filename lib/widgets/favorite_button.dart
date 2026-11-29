@@ -17,7 +17,7 @@ class FavoriteButton extends StatelessWidget {
       tooltip: isFavorite ? '즐겨찾기 삭제' : '즐겨찾기 추가',
       onPressed: onPressed,
       icon: Icon(
-        isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+        isFavorite ? Icons.bookmark : Icons.bookmark_border,
         color: isFavorite ? const Color(0xFFE5484D) : null,
       ),
     );

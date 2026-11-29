@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/services/favorite_api_service.dart';
+import '../data/models/movie_record.dart';
+
 import '../core/auth/token_storage.dart';
 import '../data/models/api_failure.dart';
 import '../data/models/rating_dto.dart';
@@ -182,6 +185,17 @@ class AuthViewModel extends ChangeNotifier {
       () => api.ratings.create(
         CreateRatingRequest(movieId: movie.id, score: score, comment: comment),
       ),
+      movie: movie,
+    );
+  }
+
+  Future<void> createMovieRecord(
+    TmdbMovieDto movie,
+    MovieRecordRequest request,
+    FavoriteApiService service,
+  ) async {
+    await _write(
+      () async => (await service.createRecord(request)).rating,
       movie: movie,
     );
   }

@@ -19,9 +19,10 @@ class AuthInterceptor extends Interceptor {
         uri.scheme == 'https' &&
         uri.host == 'workbook.devnoco.com' &&
         uri.port == 443 &&
-        (uri.path == '/v7/members/me' ||
-            uri.path == '/v7/ratings' ||
-            RegExp(r'^/v7/ratings/[0-9]+$').hasMatch(uri.path));
+        (RegExp(r'^/v[78]/members/me$').hasMatch(uri.path) ||
+            RegExp(r'^/v[78]/ratings(?:/[0-9]+)?$').hasMatch(uri.path) ||
+            RegExp(r'^/v8/favorites(?:/[0-9]+)?$').hasMatch(uri.path) ||
+            uri.path == '/v8/movie-records');
     if (protected) {
       final current = version();
       try {

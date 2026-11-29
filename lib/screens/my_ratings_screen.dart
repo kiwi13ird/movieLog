@@ -28,7 +28,7 @@ class MyRatingsScreen extends StatelessWidget {
       builder: (_) => RatingDialog(
         initialScore: entry.rating.score,
         initialComment: entry.rating.comment,
-        onSubmit: (score, comment) => vm.updateRating(
+        onSubmit: (score, comment, addToFavorites) => vm.updateRating(
           ratingId: entry.rating.ratingId,
           score: score,
           comment: comment,

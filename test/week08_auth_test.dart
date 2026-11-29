@@ -55,7 +55,14 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://workbook.devnoco.com'))
       ..httpClientAdapter = adapter
       ..interceptors.add(AuthInterceptor(storage, () => 1));
-    for (final path in ['/v7/members/me', '/v7/ratings', '/v7/ratings/42']) {
+    for (final path in [
+      '/v8/members/me',
+      '/v8/ratings',
+      '/v8/ratings/42',
+      '/v8/favorites',
+      '/v8/favorites/550',
+      '/v8/movie-records',
+    ]) {
       await dio.get<dynamic>(path);
       expect(
         adapter.requests.last.headers['Authorization'],
@@ -63,12 +70,12 @@ void main() {
       );
     }
     for (final path in [
-      '/v7/auth/login',
-      '/v7/members/1/ratings',
-      '/v7/ratings/42/extra',
+      '/v8/auth/login',
+      '/v8/members/1/ratings',
+      '/v8/ratings/42/extra',
       'https://api.themoviedb.org/3/movie/popular',
-      'https://workbook.devnoco.com.evil.invalid/v7/ratings',
-      'http://workbook.devnoco.com/v7/ratings',
+      'https://workbook.devnoco.com.evil.invalid/v8/ratings',
+      'http://workbook.devnoco.com/v8/ratings',
     ]) {
       await dio.get<dynamic>(path);
       expect(
@@ -77,7 +84,7 @@ void main() {
       );
     }
   });
-  test('v7 create/PATCH parse returned Rating; DELETE expects wrapper 200; public list has no JWT', () async {
+  test('v8 create/PATCH parse returned Rating; DELETE expects wrapper 200; public list has no JWT', () async {
     final publicAdapter = CaptureAdapter(), protectedAdapter = CaptureAdapter();
     final public = Dio(BaseOptions(baseUrl: 'https://workbook.devnoco.com'))
       ..httpClientAdapter = publicAdapter;
@@ -100,7 +107,7 @@ void main() {
       CreateRatingRequest(movieId: 550, score: 4, comment: '후기'),
     );
     expect(rating.ratingId, 42);
-    expect(protectedAdapter.requests.last.path, '/v7/ratings');
+    expect(protectedAdapter.requests.last.path, '/v8/ratings');
     expect(
       (protectedAdapter.requests.last.data as Map).containsKey('memberId'),
       false,
@@ -117,7 +124,7 @@ void main() {
     await expectLater(api.ratings.delete(42), throwsA(isA<ApiFailure>()));
     publicAdapter.data = <dynamic>[];
     await api.ratings.fetchMemberRatings(77);
-    expect(publicAdapter.requests.last.path, '/v7/members/77/ratings');
+    expect(publicAdapter.requests.last.path, '/v8/members/77/ratings');
     expect(
       publicAdapter.requests.last.headers.containsKey('Authorization'),
       false,

@@ -12,7 +12,7 @@ class RatingApiService {
   Future<RatingDto> create(CreateRatingRequest request) async =>
       RatingDto.fromJson(
         result(
-          await authClient.post('/v7/ratings', data: request.toJson()),
+          await authClient.post('/v8/ratings', data: request.toJson()),
           status: 201,
         ),
       );
@@ -21,7 +21,7 @@ class RatingApiService {
     return RatingDto.fromJson(
       result(
         await authClient.patch(
-          '/v7/ratings/${rating.ratingId}',
+          '/v8/ratings/${rating.ratingId}',
           data: {'score': score, 'comment': normalizedComment(comment)},
         ),
       ),
@@ -29,7 +29,7 @@ class RatingApiService {
   }
 
   Future<void> delete(int id) async {
-    final response = await authClient.delete('/v7/ratings/$id');
+    final response = await authClient.delete('/v8/ratings/$id');
     final body = response.data;
     if (response.statusCode != 200 ||
         body is! Map ||
@@ -41,7 +41,7 @@ class RatingApiService {
 
   Future<List<RatingDto>> fetchMemberRatings(int memberId) async {
     final response = await publicClient.get<List<dynamic>>(
-      '/v7/members/$memberId/ratings',
+      '/v8/members/$memberId/ratings',
     );
     return response.data!
         .map((e) => RatingDto.fromJson(e as Map<String, dynamic>))

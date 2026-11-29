@@ -1,4 +1,9 @@
 import 'core/auth/token_storage.dart';
+import 'data/services/favorite_api_service.dart';
+import 'view_models/favorite_view_models.dart';
+import 'view_models/paged_movies_view_model.dart';
+import 'screens/movie_search_screen.dart';
+import 'screens/favorites_screen.dart';
 import 'core/network/auth_interceptor.dart';
 import 'data/services/session_api_service.dart';
 import 'view_models/auth_view_model.dart';
@@ -46,10 +51,12 @@ class MovieLogApp extends StatefulWidget {
     this.service,
     this.memberService,
     this.auth,
+    this.favoriteService,
     super.key,
   });
 
   final AuthViewModel? auth;
+  final FavoriteApiService? favoriteService;
   final SignUpService? memberService;
 
   final TmdbMovieService? service;
@@ -156,12 +163,24 @@ class _MovieLogAppState extends State<MovieLogApp> {
             name: 'movies',
             builder: (context, state) => ChangeNotifierProvider(
               create: (context) =>
-                  MovieListViewModel(context.read<TmdbMovieService>())..load(),
+                  PagedMoviesViewModel(context.read<TmdbMovieService>())
+                    ..loadGenres()
+                    ..loadInitial(),
               child: const MovieListScreen(),
             ),
             routes: [
               GoRoute(
+                path: 'search',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (context, state) => ChangeNotifierProvider(
+                  create: (_) =>
+                      PagedMoviesViewModel(context.read<TmdbMovieService>()),
+                  child: const MovieSearchScreen(),
+                ),
+              ),
+              GoRoute(
                 path: ':movieId',
+                parentNavigatorKey: _rootNavigatorKey,
                 name: 'movieDetail',
                 builder: (context, state) {
                   final id = int.tryParse(
@@ -174,7 +193,7 @@ class _MovieLogAppState extends State<MovieLogApp> {
                   }
                   final extra = state.extra;
                   return MovieDetailLoader(
-                    key: ValueKey(id),
+                    key: ValueKey('$id:${_auth.sessionVersion}'),
                     movieId: id,
                     initialMovie: extra is TmdbMovieDto && extra.id == id
                         ? extra
@@ -189,6 +208,19 @@ class _MovieLogAppState extends State<MovieLogApp> {
             name: 'myPage',
             builder: (context, state) => const MyPageScreen(),
             routes: [
+              GoRoute(
+                path: 'favorites',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (context, state) => ChangeNotifierProvider(
+                  key: ValueKey(_auth.sessionVersion),
+                  create: (_) => FavoritesViewModel(
+                    context.read<FavoriteApiService>(),
+                    context.read<TmdbMovieService>(),
+                    _auth,
+                  )..refresh(),
+                  child: const FavoritesScreen(),
+                ),
+              ),
               GoRoute(
                 path: 'profile/edit',
                 parentNavigatorKey: _rootNavigatorKey,
@@ -230,6 +262,10 @@ class _MovieLogAppState extends State<MovieLogApp> {
         ChangeNotifierProvider<AuthViewModel>.value(value: _auth),
         Provider<TmdbMovieService>(
           create: (_) => widget.service ?? createService(),
+        ),
+        Provider<FavoriteApiService>(
+          create: (_) =>
+              widget.favoriteService ?? FavoriteApiService(_authClient),
         ),
         Provider<SignUpService>(
           create: (_) => widget.memberService ?? SignUpService(_publicClient),

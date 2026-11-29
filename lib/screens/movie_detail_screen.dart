@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../view_models/movie_detail_view_model.dart';
+import '../view_models/favorite_view_models.dart';
+import '../data/models/movie_record.dart';
+import '../data/services/favorite_api_service.dart';
 import '../widgets/favorite_button.dart';
 import '../widgets/movie_poster.dart';
 import '../widgets/rating_dialog.dart';
@@ -15,22 +18,41 @@ class MovieDetailScreen extends StatefulWidget {
 }
 
 class _MovieDetailScreenState extends State<MovieDetailScreen> {
-  bool _favorite = false;
   Future<void> _rate(MovieDetailViewModel vm) async {
+    final favorite = context.read<FavoriteDetailViewModel>();
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => RatingDialog(
-        onSubmit: (score, comment) =>
-            vm.createRating(score: score, comment: comment),
+        showAddToFavorite: favorite.ready && !favorite.isFavorite,
+        onSubmit: (score, comment, addToFavorites) async {
+          if (favorite.ready && !favorite.isFavorite && vm.auth != null) {
+            final auth = vm.auth!;
+            final version = auth.sessionVersion;
+            final api = context.read<FavoriteApiService>();
+            await auth.createMovieRecord(
+              vm.movie,
+              MovieRecordRequest(
+                movieId: vm.movie.id,
+                score: score,
+                comment: comment,
+                addToFavorites: addToFavorites,
+              ),
+              api,
+            );
+            if (!auth.isCurrent(version)) return;
+          } else {
+            await vm.createRating(score: score, comment: comment);
+          }
+        },
       ),
     );
     if (mounted && saved == true) {
+      await favorite.refresh();
+      if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(vm.submitMessage ?? '평점이 등록되었습니다.')),
-        );
+        ..showSnackBar(const SnackBar(content: Text('평점을 저장했습니다.')));
     }
   }
 
@@ -48,20 +70,26 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
               onPressed: vm.busy ? null : () => context.pop(),
             ),
             actions: [
-              FavoriteButton(
-                isFavorite: _favorite,
-                onPressed: () {
-                  setState(() => _favorite = !_favorite);
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          _favorite ? '즐겨찾기에 추가했습니다.' : '즐겨찾기에서 삭제했습니다.',
+              Consumer<FavoriteDetailViewModel>(
+                builder: (context, f, _) => f.busy
+                    ? const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(),
                         ),
+                      )
+                    : FavoriteButton(
+                        isFavorite: f.isFavorite,
+                        onPressed: () async {
+                          final message = await f.toggle();
+                          if (context.mounted && message != null) {
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(SnackBar(content: Text(message)));
+                          }
+                        },
                       ),
-                    );
-                },
               ),
             ],
           ),
@@ -96,11 +124,30 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       const Icon(Icons.star_rounded, color: Color(0xFFFFB800)),
                 ),
               ),
+              Consumer<FavoriteDetailViewModel>(
+                builder: (context, f, _) => f.error == null
+                    ? const SizedBox.shrink()
+                    : Column(
+                        children: [
+                          Text(f.error!),
+                          TextButton(
+                            onPressed: f.busy ? null : f.refresh,
+                            child: const Text('즐겨찾기 상태 다시 조회'),
+                          ),
+                        ],
+                      ),
+              ),
               const SizedBox(height: 24),
               const SizedBox(height: 12),
               FilledButton.icon(
                 key: const Key('openRatingDialogButton'),
-                onPressed: vm.canRate && !vm.busy ? () => _rate(vm) : null,
+                onPressed:
+                    vm.canRate &&
+                        !vm.busy &&
+                        context.watch<FavoriteDetailViewModel>().ready &&
+                        !context.watch<FavoriteDetailViewModel>().busy
+                    ? () => _rate(vm)
+                    : null,
                 icon: const Icon(Icons.star_outline_rounded),
                 label: const Text('평점 남기기'),
               ),

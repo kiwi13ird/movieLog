@@ -79,6 +79,9 @@ void main() {
                   child: MovieLogApp(
                     key: UniqueKey(),
                     auth: auth,
+                    favoriteService: SessionFixtureFavorites(
+                      auth.api as SessionFixtureApi,
+                    ),
                     initialLocation: route,
                     service: FixtureMovieService('posters'),
                   ),

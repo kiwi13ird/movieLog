@@ -1,3 +1,6 @@
+import 'package:movielog/data/services/favorite_api_service.dart';
+import 'package:movielog/data/models/favorite_response_dto.dart';
+import 'package:movielog/data/models/movie_record.dart';
 import 'package:movielog/data/services/rating_api_service.dart';
 
 import 'dart:async';
@@ -114,4 +117,45 @@ class FixtureRatings extends RatingApiService {
       owner.update(rating, score, comment);
   @override
   Future<void> delete(int id) => owner.delete(id);
+}
+
+// Explicitly injected only into legacy Week08 fixture tools, never normal runs.
+class SessionFixtureFavorites extends FavoriteApiService {
+  SessionFixtureFavorites([this.session]) : super(Dio());
+  final SessionFixtureApi? session;
+  @override
+  Future<MovieRecordResponse> createRecord(MovieRecordRequest request) async {
+    final rating = await session!.ratings.create(
+      CreateRatingRequest(
+        movieId: request.movieId,
+        score: request.score,
+        comment: request.comment,
+      ),
+    );
+    return MovieRecordResponse.fromJson({
+      'rating': {
+        'ratingId': rating.ratingId,
+        'movieId': rating.movieId,
+        'score': rating.score,
+        'comment': rating.comment,
+        'createdAt': rating.createdAt.toIso8601String(),
+        'updatedAt': rating.updatedAt.toIso8601String(),
+      },
+      'favorite': null,
+    });
+  }
+
+  final values = <int>{};
+  @override
+  Future<bool> check(int id) async => values.contains(id);
+  @override
+  Future<FavoriteResponseDto> add(int id) async {
+    values.add(id);
+    return FavoriteResponseDto(id, id, DateTime(2026));
+  }
+
+  @override
+  Future<void> remove(int id) async {
+    values.remove(id);
+  }
 }
