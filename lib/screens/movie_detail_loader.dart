@@ -1,4 +1,6 @@
 import '../view_models/auth_view_model.dart';
+import '../view_models/favorite_view_models.dart';
+import '../data/services/favorite_api_service.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -64,7 +66,15 @@ class _MovieDetailLoaderState extends State<MovieDetailLoader> {
           snapshot.data!,
           auth: context.read<AuthViewModel>(),
         ),
-        child: const MovieDetailScreen(),
+        child: ChangeNotifierProvider(
+          key: ValueKey(context.watch<AuthViewModel>().sessionVersion),
+          create: (context) => FavoriteDetailViewModel(
+            context.read<FavoriteApiService>(),
+            context.read<AuthViewModel>(),
+            widget.movieId,
+          )..refresh(),
+          child: const MovieDetailScreen(),
+        ),
       );
     },
   );

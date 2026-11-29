@@ -29,7 +29,7 @@ class SessionApiService {
   Future<String> login(String email, String password) async {
     final data = result(
       await publicClient.post(
-        '/v7/auth/login',
+        '/v8/auth/login',
         data: LoginRequest(email: email, password: password).toJson(),
       ),
     );
@@ -39,12 +39,12 @@ class SessionApiService {
   }
 
   Future<MemberInfo> fetchMe() async =>
-      MemberInfo.fromJson(result(await authClient.get('/v7/members/me')));
+      MemberInfo.fromJson(result(await authClient.get('/v8/members/me')));
   Future<MemberInfo> updateNickname(String nickname) async =>
       MemberInfo.fromJson(
         result(
           await authClient.patch(
-            '/v7/members/me',
+            '/v8/members/me',
             data: {'nickname': nickname},
           ),
         ),

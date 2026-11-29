@@ -6,13 +6,14 @@ import '../models/common_response.dart';
 import '../models/sign_up_models.dart';
 
 class SignUpService {
-  SignUpService(this.dio);
+  SignUpService(this.dio, {this.apiPrefix = '/v8'});
+  final String apiPrefix;
   final Dio dio;
   Future<bool> checkNickname(String nickname) => _check('nickname', nickname);
   Future<bool> checkEmail(String email) => _check('email', email);
   Future<bool> _check(String field, String value) async {
     final response = await dio.get<Map<String, dynamic>>(
-      '/v6/members/$field/${Uri.encodeComponent(value.trim())}',
+      '$apiPrefix/members/$field/${Uri.encodeComponent(value.trim())}',
     );
     return CheckResult.fromJson(response.data!).available;
   }
@@ -21,7 +22,7 @@ class SignUpService {
     CreateMemberRequest request,
   ) async {
     final response = await dio.post<Map<String, dynamic>>(
-      '/v6/members',
+      '$apiPrefix/members',
       data: request.toJson(),
     );
     if (response.statusCode != 201) {

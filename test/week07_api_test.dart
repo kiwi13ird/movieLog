@@ -64,7 +64,7 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://fixture.invalid'));
     final adapter = Week07FixtureAdapter('success', delay: Duration.zero);
     dio.httpClientAdapter = adapter;
-    final member = await SignUpService(dio).signUp(
+    final member = await SignUpService(dio, apiPrefix: '/v6').signUp(
       const CreateMemberRequest(
         email: 'a@example.com',
         password: 'Valid123!',

@@ -13,7 +13,7 @@ import 'package:movielog/view_models/learning_member_session.dart';
 import 'package:movielog/data/models/tmdb_movie_dto.dart';
 
 Future<SignUpViewModel> signup(Dio dio) async {
-  final vm = SignUpViewModel(SignUpService(dio));
+  final vm = SignUpViewModel(SignUpService(dio, apiPrefix: '/v6'));
   vm.onNicknameChanged('검증닉네임');
   vm.onEmailChanged('a@example.com');
   await vm.checkNickname('검증닉네임');

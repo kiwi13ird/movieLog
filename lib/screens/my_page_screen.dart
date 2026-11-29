@@ -64,6 +64,14 @@ class MyPageScreen extends StatelessWidget {
                     onTap: () => context.push('/my/ratings'),
                   ),
                 ),
+                Card(
+                  child: ListTile(
+                    key: const Key('myFavoritesTile'),
+                    title: const Text('내 즐겨찾기'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/my/favorites'),
+                  ),
+                ),
               ],
             ),
     );

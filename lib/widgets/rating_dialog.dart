@@ -7,14 +7,16 @@ import 'movielog_button.dart';
 
 class RatingDialog extends StatefulWidget {
   const RatingDialog({
+    this.showAddToFavorite = false,
     this.initialScore = 0,
     this.initialComment,
     required this.onSubmit,
     super.key,
   });
+  final bool showAddToFavorite;
   final int initialScore;
   final String? initialComment;
-  final Future<void> Function(int, String?) onSubmit;
+  final Future<void> Function(int, String?, bool) onSubmit;
   @override
   State<RatingDialog> createState() => _RatingDialogState();
 }
@@ -24,6 +26,7 @@ class _RatingDialogState extends State<RatingDialog> {
   late final _comment = TextEditingController(
     text: widget.initialComment ?? '',
   );
+  bool _addToFavorites = false;
   bool _saving = false;
   String? _error;
   @override
@@ -42,14 +45,21 @@ class _RatingDialogState extends State<RatingDialog> {
       await widget.onSubmit(
         validateServerScore(_score.toDouble()),
         normalizedComment(_comment.text),
+        widget.showAddToFavorite && _addToFavorites,
       );
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
       if (mounted) {
         final failure = ApiFailure.from(error);
-        if (failure.code == 'RATING403_1' || failure.code == 'RATING409_1') {
+        if (const {
+          'RATING409_1',
+          'FAVORITE409_1',
+          'MEMBER404_1',
+        }.contains(failure.code)) {
+          Navigator.pop(context, false);
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(failure.message)));
+          return;
         }
         setState(() {
           _saving = false;
@@ -85,6 +95,14 @@ class _RatingDialogState extends State<RatingDialog> {
               enabled: !_saving,
               decoration: const InputDecoration(hintText: '코멘트를 남겨보세요 (선택)'),
             ),
+            if (widget.showAddToFavorite)
+              CheckboxListTile(
+                title: const Text('즐겨찾기에도 추가'),
+                value: _addToFavorites,
+                onChanged: _saving
+                    ? null
+                    : (v) => setState(() => _addToFavorites = v ?? false),
+              ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -134,6 +152,7 @@ class _DeleteRatingDialogState extends State<DeleteRatingDialog> {
         if (failure.code == 'RATING403_1') {
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(failure.message)));
+          return;
         }
         setState(() {
           _deleting = false;

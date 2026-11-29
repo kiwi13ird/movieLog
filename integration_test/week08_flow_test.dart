@@ -43,6 +43,9 @@ void main() {
                   key: UniqueKey(),
                   initialLocation: route,
                   auth: auth,
+                  favoriteService: SessionFixtureFavorites(
+                    auth.api as SessionFixtureApi,
+                  ),
                   service: movies,
                 ),
               ),

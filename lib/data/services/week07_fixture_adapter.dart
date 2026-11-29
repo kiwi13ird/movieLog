@@ -75,7 +75,8 @@ class Week07FixtureAdapter implements HttpClientAdapter {
         'available': value != '수현' && value != 'noco@umc.com',
       });
     }
-    if (path == '/v6/members' && o.method == 'POST') {
+    if ((path == '/v6/members' || path == '/v8/members') &&
+        o.method == 'POST') {
       if (mode == 'signup-409' || registered) {
         return _body(409, _common(false, 409, '이미 사용 중인 이메일입니다.'));
       }

@@ -51,7 +51,7 @@ class SessionRatingsScreen extends StatelessWidget {
                             builder: (_) => RatingDialog(
                               initialScore: rating.score,
                               initialComment: rating.comment,
-                              onSubmit: (score, comment) =>
+                              onSubmit: (score, comment, addToFavorites) =>
                                   auth.updateRating(rating, score, comment),
                             ),
                           ),
